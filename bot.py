@@ -1,8 +1,12 @@
-"""Discord bot commands for the Planner bot."""
-"""SQLite functions for storing and taking assignments."""
+"""Discord bot commands for the Planner bot. SQLite functions for storing and taking assignments."""
 
+from datetime import datetime
+import os
 import discord
-from database import (
+from discord.ext import tasks
+from discord import app_commands
+from dotenv import load_dotenv
+from database import(
     init_db,
     add_event,
     get_events,
@@ -10,11 +14,7 @@ from database import (
     delete_event,
     mark_reminded,
 )
-from datetime import datetime
-from discord import app_commands
-import os
-from discord.ext import tasks
-from dotenv import load_dotenv
+
 load_dotenv()
 
 token  = os.environ.get("DISCORD_TOKEN")
@@ -41,10 +41,10 @@ def parse_date(date_str: str):        #function to not double the strptime for d
         except ValueError:
             continue
     return None
-    
-#Adrian did this part.
+
 @tasks.loop(seconds=30)
 async def check_due_dates():
+    """check due dates"""
     for item in get_due_events():
         channel = client.get_channel(item["channel_id"])
 
@@ -70,16 +70,14 @@ async def check_due_dates():
             pass
 
 
-
-#Michael coded this part in VS Code; Anna pushed it to the GitHub repo.
-@tree.command(name="add", description="Add an assignment with a custom reminder alert date")
+@tree.command(name="add", description="Add an assignment to your personal schedule")
 @app_commands.describe(
     title="Assignment title",
     due="Final due date (MM/DD/YYYY or MM/DD/YYYY HH:MM)",
     remind_at="Set reminder with (MM/DD/YYYY or MM/DD/YYYY HH:MM)")
 
 async def add(
-    interaction: discord.Interaction,   #Anna added this part
+    interaction: discord.Interaction,
     title: str,
     due: str,
     remind_at: str
@@ -90,15 +88,19 @@ async def add(
         interaction: The Discord interaction that triggered the command.
         title: Name of the assignment.
         due: Due date and time as a string.
+        remind_at: Reminder date and time as a string.
     """
     print ("Add command")
-    
+
     # %Y = 4-digit year, %m = 2-digit month, %d = 2-digit day
     due_date = parse_date(due)
-    reminder_time = parse_date(remind_at)   
+    reminder_time = parse_date(remind_at)
 
     if not due_date or not reminder_time:
-        await interaction.response.send_message("Invalid date format. Use MM/DD/YYYY HH:MM", ephemeral = True)
+        await interaction.response.send_message(
+            "Invalid date format. Use MM/DD/YYYY HH:MM",
+            ephemeral=True,
+        )
         return
 
     add_event(
@@ -111,17 +113,17 @@ async def add(
     )
 
 
-    due_str = due_date.strftime("%m/%d/%Y %H:%M")  #Anna added this part
+    due_str = due_date.strftime("%m/%d/%Y %H:%M")
     remind_str = reminder_time.strftime("%m/%d/%Y %H:%M")
 
     await interaction.response.send_message(
-        f"Added: {title}\nDue: {due_str}\nReminder Set For: {remind_str}"
+        f"Added: {title}\nDue: {due_str}\nReminder Set For: {remind_str}",
+        ephemeral=True,
     )
 
-#Michael coded this part in VS Code; Anna pushed it to the GitHub repo.
-@tree.command(name="schedule", description="See all added assignments")
+@tree.command(name="schedule", description="See your assignments")
 async def schedule(interaction: discord.Interaction):
-    """Show all assignments, or "No assignments yet" if there are none.
+    """Show the user's assignments, or indicate if there are none.
 
     Args:
         interaction: The Discord interaction that triggered the command.
@@ -132,12 +134,12 @@ async def schedule(interaction: discord.Interaction):
 
 
 
-    events = get_events(interaction.guild_id)
+    events = get_events(interaction.guild_id, interaction.user.id)
 
     if not events:
         await interaction.response.send_message(
-        "No assignments yet.",
-        ephemeral=True,
+            "No assignments yet.",
+            ephemeral=True,
         )
         return
 
@@ -154,42 +156,41 @@ async def schedule(interaction: discord.Interaction):
             f"   • Alert at: `{reminder_time:%m/%d/%Y %H:%M}`\n"
         )
 
-    await interaction.response.send_message(message)
+    await interaction.response.send_message(message, ephemeral=True)
 
-#Anna did this part.
-@tree.command(name="delete", description="Delete an assignment by queue number")
+@tree.command(name="delete", description="Delete an assignment from your schedule by queue number")
 async def delete(interaction: discord.Interaction, number: int):
-    """Remove an assignment by its index number and confirm in the channel.
+    """Delete an assignment from the invoking user's schedule.
 
-    Sends an error message if no assignment has that index.
+    The number refers to the assignment's position in that user's schedule.
 
     Args:
         interaction: The Discord interaction that triggered the command.
-        index: Position of the assignment in the schedule list.
+        number: Position of the assignment in the user's schedule.
     """
-    events = get_events(interaction.guild_id)
+    events = get_events(interaction.guild_id, interaction.user.id)
 
     if number < 1 or number > len(events):
         await interaction.response.send_message(
-            "Invalid number. Use /schedule to see the queue."
+            "Invalid number. Use /schedule to see your queue.",
+            ephemeral=True,
         )
         return
 
     event = events[number - 1]
-    delete_event(event["id"], interaction.guild_id)
+    delete_event(event["id"], interaction.guild_id, interaction.user.id)
 
     await interaction.response.send_message(
-        f"Deleted: {event['title']}"
+        f"Deleted: {event['title']}",
+        ephemeral=True,
     )
-
-
-#Michael coded this part in VS Code; Anna pushed it to the GitHub repo.
+#Michael coded this part
 @client.event
 async def on_ready():
     """Sync slash commands with Discord and print the connection status."""
     if not check_due_dates.is_running():
         check_due_dates.start()
-    
+
     await tree.sync()
     print("Bot is ready")
 

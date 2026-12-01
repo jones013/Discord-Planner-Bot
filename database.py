@@ -1,4 +1,6 @@
-"""SQLite storage for the Planner bot: creates the events table and saves, lists, deletes, and flags reminders for assignments."""
+"""SQLite storage for the Planner bot: creates the events table and saves, 
+lists, deletes, and flags reminders for assignments."""
+from datetime import datetime
 import sqlite3
 
 DB_PATH = "events.db"
@@ -22,7 +24,8 @@ def init_db():
         connection.commit()
 
 
-def add_event(guild_id, title, due, reminder_time, channel_id, user_id):
+def add_event(guild_id, title, due, reminder_time, channel_id, user_id): # pylint: disable=too-many-arguments,too-many-positional-arguments
+    """add event to database"""
     with sqlite3.connect(DB_PATH) as connection:
         cursor = connection.execute(
             """
@@ -42,15 +45,15 @@ def add_event(guild_id, title, due, reminder_time, channel_id, user_id):
         connection.commit()
         return cursor.lastrowid
 
-
-def get_events(guild_id):
-    """Return all stored assignments for one server.
+def get_events(guild_id, user_id):
+    """Return one user's assignments in a server.
 
     Args:
-        guild_id: ID of the Discord server to look up.
+        guild_id: ID of the Discord server.
+        user_id: ID of the user whose assignments to look up.
 
     Returns:
-        A list of that server's assignments.
+        A list of that user's assignments in the server.
     """
     with sqlite3.connect(DB_PATH) as connection:
         connection.row_factory = sqlite3.Row
@@ -58,10 +61,10 @@ def get_events(guild_id):
             """
             SELECT *
             FROM events
-            WHERE guild_id = ?
+            WHERE guild_id = ? AND user_id = ?
             ORDER BY due
             """,
-            (guild_id,),
+            (guild_id, user_id),
         ).fetchall()
 
 
@@ -71,8 +74,6 @@ def get_due_events():
     Returns:
         A list of assignments that need a reminder sent.
     """
-    from datetime import datetime
-
     with sqlite3.connect(DB_PATH) as connection:
         connection.row_factory = sqlite3.Row
         return connection.execute(
@@ -85,17 +86,21 @@ def get_due_events():
         ).fetchall()
 
 
-def delete_event(event_id, guild_id):
-    """Remove an assignment from one server.
+def delete_event(event_id, guild_id, user_id):
+    """Delete an assignment if it belongs to the specified user and server.
 
     Args:
         event_id: ID of the assignment to delete.
-        guild_id: ID of the server, so only that server's data is affected.
+        guild_id: ID of the Discord server.
+        user_id: ID of the assignment's owner.
     """
     with sqlite3.connect(DB_PATH) as connection:
         connection.execute(
-            "DELETE FROM events WHERE id = ? AND guild_id = ?",
-            (event_id, guild_id),
+            """
+            DELETE FROM events
+            WHERE id = ? AND guild_id = ? AND user_id = ?
+            """,
+            (event_id, guild_id, user_id),
         )
         connection.commit()
 
