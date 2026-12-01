@@ -18,12 +18,12 @@ def init_db():
                 reminder_time TEXT NOT NULL,
                 channel_id INTEGER NOT NULL,
                 user_id INTEGER NOT NULL,
-                reminded INTEGER NOT NULL DEFAULT 0
+                reminded INTEGER NOT NULL DEFAULT 0,
                 completed INTEGER NOT NULL DEFAULT 0
             )
         """)
         try: 
-            connect.execute(
+            connection.execute(
                 "ALTER TABLE events ADD COLUMN completed INTEGER NOT NULL DEFAULT 0"
             )
         except sqlite3.OperationalError:
