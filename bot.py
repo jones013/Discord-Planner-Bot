@@ -13,6 +13,7 @@ from database import(
     get_due_events,
     delete_event,
     mark_reminded,
+    complete_event,
 )
 
 load_dotenv()
@@ -148,7 +149,12 @@ async def schedule(interaction: discord.Interaction):
         due_date = datetime.fromisoformat(event["due"])
         reminder_time = datetime.fromisoformat(event["reminder_time"])
 
-        status = "(Reminder Sent)" if event["reminded"] else "(Pending)"
+        if event["completed"]:
+            status = "(Completed)"
+        elif event["reminded"]:
+            status = "(Reminder Sent)"
+        else:
+            status = "(Pending)"
 
         message += (
             f"**{number}.** {event['title']} {status}\n"
@@ -184,7 +190,41 @@ async def delete(interaction: discord.Interaction, number: int):
         f"Deleted: {event['title']}",
         ephemeral=True,
     )
-#Michael coded this part
+
+@tree.command(name="complete", description="Mark an assignment as complete by queue number")
+@app_commands.describe(number="The queue number of the assignment from /schedule")
+async def complete(interaction: discord.Interaction, number: int):
+    """Mark an assignment as complete in the invoking user's schedule.
+    Args:
+        Interaction: The Discord interaction that triggered the command.
+        Number: Position of the assignment in the user's schedule.
+    
+    """
+    events = get_events(interaction.guild_id, interaction.user.id)
+
+    if number < 1 or number > len(events):
+        await interaction.response.send_message(
+            "Invalid number. Use /schedule to see your queue.",
+            ephemeral=True,
+        )
+        return
+
+    event = events[number - 1]
+
+    if event["completed"]:
+        await interaction.response.send_message(
+            f"`{event['title']}` is already marked as complete!",
+            ephemeral=True,
+        )
+        return
+
+    complete_event(event["id"], interaction.guild_id, interaction.user.id)
+
+    await interaction.response.send_message(
+        f"✅ Marked complete: **{event['title']}**",
+        ephemeral=True,
+    )
+
 @client.event
 async def on_ready():
     """Sync slash commands with Discord and print the connection status."""
