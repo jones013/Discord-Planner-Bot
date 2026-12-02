@@ -150,7 +150,7 @@ async def schedule(interaction: discord.Interaction):
         reminder_time = datetime.fromisoformat(event["reminder_time"])
 
         if event["completed"]:
-            status = "(Completed)"
+            status = "(Completed ✅)"
         elif event["reminded"]:
             status = "(Reminder Sent)"
         else:
