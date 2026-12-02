@@ -18,9 +18,16 @@ def init_db():
                 reminder_time TEXT NOT NULL,
                 channel_id INTEGER NOT NULL,
                 user_id INTEGER NOT NULL,
-                reminded INTEGER NOT NULL DEFAULT 0
+                reminded INTEGER NOT NULL DEFAULT 0,
+                completed INTEGER NOT NULL DEFAULT 0
             )
         """)
+        try: 
+            connection.execute(
+                "ALTER TABLE events ADD COLUMN completed INTEGER NOT NULL DEFAULT 0"
+            )
+        except sqlite3.OperationalError:
+            pass
         connection.commit()
 
 
@@ -80,7 +87,7 @@ def get_due_events():
             """
             SELECT *
             FROM events
-            WHERE reminded = 0 AND reminder_time <= ?
+            WHERE reminded = 0 AND completed = 0 AND reminder_time <= ?
             """,
             (datetime.now().isoformat(),),
         ).fetchall()
@@ -117,3 +124,23 @@ def mark_reminded(event_id):
             (event_id,),
         )
         connection.commit()
+        
+def complete_event(event_id, guild_id, user_id):
+    """Mark an assignment as completed if it belongs to the specified user and server.
+    
+    Args:
+        event_id: ID of the assignment to mark as complete.
+        guild_id: ID of the Discord server.
+        user_id: ID of the assignment's owner.
+    """
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.execute(
+            """
+            UPDATE events
+            SET completed = 1
+            WHERE id = ? AND guild_id = ? AND user_id = ?
+            """,
+            (event_id, guild_id, user_id),
+        )
+        connection.commit()
+
