@@ -1,3 +1,4 @@
+"""Unit tests for Discord slash commands and background tasks in bot.py."""
 import os
 import unittest
 from datetime import datetime
@@ -15,7 +16,9 @@ with (
 
 
 class TestBot(unittest.IsolatedAsyncioTestCase):
+    """Test suite for bot commands, date parsing, and reminder tasks."""
     def setUp(self):
+        """Create a mock Discord interaction object for each test."""
         self.interaction = SimpleNamespace(
             guild_id=1,
             channel_id=2,
@@ -24,6 +27,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     def test_parse_date_accepts_supported_formats_and_rejects_invalid_date(self):
+        """Verify parse_date accepts valid formats and rejects invalid dates."""
         self.assertEqual(
             bot.parse_date(" 12/10/2026 17:00 "),
             datetime(2026, 12, 10, 17, 0),
@@ -32,6 +36,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(bot.parse_date("02/30/2026"))
 
     async def test_add_saves_assignment_and_confirms(self):
+        """Verify /add saves a valid assignment and sends an ephemeral confirmation."""
         with patch.object(bot, "add_event") as add_event:
             await bot.add.callback(
                 self.interaction,
@@ -55,6 +60,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_add_rejects_invalid_date(self):
+        """Verify /add rejects malformed dates without saving to the database."""
         with patch.object(bot, "add_event") as add_event:
             await bot.add.callback(
                 self.interaction,
@@ -70,6 +76,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_schedule_lists_assignments_and_statuses(self):
+        """Verify /schedule renders assignments with Pending, Reminded, and Completed states."""
         dates = {
             "due": "2026-12-10T17:00:00",
             "reminder_time": "2026-12-10T16:00:00",
@@ -95,6 +102,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(send_message.await_args.kwargs["ephemeral"])
 
     async def test_schedule_reports_empty_queue(self):
+        """Verify /schedule informs the user when no assignments exist."""
         with patch.object(bot, "get_events", return_value=[]):
             await bot.schedule.callback(self.interaction)
 
@@ -104,6 +112,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_delete_removes_selected_assignment_and_confirms(self):
+        """Verify /delete deletes the assignment matching the given queue number."""
         events = [{"id": 41, "title": "Reading"}, {"id": 42, "title": "Quiz"}]
 
         with (
@@ -119,6 +128,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_delete_rejects_invalid_queue_number(self):
+        """Verify /delete returns an error when given an out-of-range queue number."""
         events = [{"id": 41, "title": "Reading"}]
 
         with (
@@ -134,6 +144,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_complete_marks_selected_assignment_complete(self):
+        """Verify /complete marks a pending assignment as completed."""
         events = [
             {"id": 41, "title": "Reading", "completed": 0},
             {"id": 42, "title": "Networking homework", "completed": 0},
@@ -153,6 +164,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_complete_rejects_invalid_queue_number(self):
+        """Verify /complete returns an error when given an invalid queue number."""
         events = [{"id": 41, "title": "Reading", "completed": 0}]
 
         with (
@@ -168,6 +180,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_complete_reports_already_completed_assignment(self):
+        """Verify /complete notifies the user if the assignment is already complete."""
         events = [{"id": 41, "title": "Reading", "completed": 1}]
 
         with (
@@ -183,6 +196,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_check_due_dates_sends_and_records_reminder(self):
+        """Verify background reminder loop pings the user and marks event reminded."""
         event = {
             "id": 41,
             "title": "Reading",
@@ -207,6 +221,7 @@ class TestBot(unittest.IsolatedAsyncioTestCase):
         mark_reminded.assert_called_once_with(41)
 
     async def test_on_ready_starts_reminders_and_syncs_commands(self):
+        """Verify on_ready starts the reminder background task and syncs slash commands."""
         with (
             patch.object(bot.check_due_dates, "is_running", return_value=False),
             patch.object(bot.check_due_dates, "start") as start,
