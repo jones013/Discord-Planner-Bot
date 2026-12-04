@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module database</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title">database</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:c%3A%5Cusers%5Cmsoos%5Cdownloads%5Cdiscord-planner-bot-main%20%281%29%5Cdiscord-planner-bot-main%5Cdatabase.py">c:\users\msoos\downloads\discord-planner-bot-main (1)\discord-planner-bot-main\database.py</a></td></tr></table>
+    <p><span class="code">SQLite&nbsp;storage&nbsp;for&nbsp;the&nbsp;Planner&nbsp;bot:&nbsp;creates&nbsp;the&nbsp;events&nbsp;table&nbsp;and&nbsp;saves,&nbsp;<br>
+lists,&nbsp;deletes,&nbsp;and&nbsp;flags&nbsp;reminders&nbsp;for&nbsp;assignments.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="sqlite3.html">sqlite3</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-add_event"><strong>add_event</strong></a>(guild_id, title, due, reminder_time, channel_id, user_id)</dt><dd><span class="code">add&nbsp;event&nbsp;to&nbsp;database</span></dd></dl>
+ <dl><dt><a name="-complete_event"><strong>complete_event</strong></a>(event_id, guild_id, user_id)</dt><dd><span class="code">Mark&nbsp;an&nbsp;assignment&nbsp;as&nbsp;completed&nbsp;if&nbsp;it&nbsp;belongs&nbsp;to&nbsp;the&nbsp;specified&nbsp;user&nbsp;and&nbsp;server.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;event_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;assignment&nbsp;to&nbsp;mark&nbsp;as&nbsp;complete.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;guild_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;Discord&nbsp;server.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;user_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;assignment's&nbsp;owner.</span></dd></dl>
+ <dl><dt><a name="-delete_event"><strong>delete_event</strong></a>(event_id, guild_id, user_id)</dt><dd><span class="code">Delete&nbsp;an&nbsp;assignment&nbsp;if&nbsp;it&nbsp;belongs&nbsp;to&nbsp;the&nbsp;specified&nbsp;user&nbsp;and&nbsp;server.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;event_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;assignment&nbsp;to&nbsp;delete.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;guild_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;Discord&nbsp;server.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;user_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;assignment's&nbsp;owner.</span></dd></dl>
+ <dl><dt><a name="-get_due_events"><strong>get_due_events</strong></a>()</dt><dd><span class="code">Return&nbsp;assignments&nbsp;whose&nbsp;reminder&nbsp;time&nbsp;has&nbsp;arrived&nbsp;and&nbsp;have&nbsp;not&nbsp;been&nbsp;reminded&nbsp;yet.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;A&nbsp;list&nbsp;of&nbsp;assignments&nbsp;that&nbsp;need&nbsp;a&nbsp;reminder&nbsp;sent.</span></dd></dl>
+ <dl><dt><a name="-get_events"><strong>get_events</strong></a>(guild_id, user_id)</dt><dd><span class="code">Return&nbsp;one&nbsp;user's&nbsp;assignments&nbsp;in&nbsp;a&nbsp;server.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;guild_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;Discord&nbsp;server.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;user_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;user&nbsp;whose&nbsp;assignments&nbsp;to&nbsp;look&nbsp;up.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;A&nbsp;list&nbsp;of&nbsp;that&nbsp;user's&nbsp;assignments&nbsp;in&nbsp;the&nbsp;server.</span></dd></dl>
+ <dl><dt><a name="-init_db"><strong>init_db</strong></a>()</dt><dd><span class="code">Create&nbsp;the&nbsp;events&nbsp;table&nbsp;in&nbsp;the&nbsp;database&nbsp;if&nbsp;it&nbsp;does&nbsp;not&nbsp;already&nbsp;exist.</span></dd></dl>
+ <dl><dt><a name="-mark_reminded"><strong>mark_reminded</strong></a>(event_id)</dt><dd><span class="code">Mark&nbsp;an&nbsp;assignment&nbsp;as&nbsp;reminded&nbsp;so&nbsp;it&nbsp;is&nbsp;not&nbsp;reminded&nbsp;again.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;event_id:&nbsp;ID&nbsp;of&nbsp;the&nbsp;assignment&nbsp;that&nbsp;was&nbsp;reminded.</span></dd></dl>
+</td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>DB_PATH</strong> = 'events.db'</td></tr></table>
+</body></html>
