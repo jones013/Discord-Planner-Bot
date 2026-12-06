@@ -62,9 +62,9 @@ async def check_due_dates():
 
         try:
             await channel.send(
-                f"<@{item['user_id']}> **Reminder:** "
+                f"<@{item['user_id']}> **⏰️ Reminder:** "
                 f"Assignment `{item['title']}` is due now!\n"
-                f"Final deadline is: {due_date:%m/%d/%Y %H:%M}"
+                f"❗Final deadline is: {due_date:%m/%d/%Y %H:%M}"
             )
             mark_reminded(item["id"])
         except discord.HTTPException:
@@ -99,7 +99,7 @@ async def add(
 
     if not due_date or not reminder_time:
         await interaction.response.send_message(
-            "Invalid date format. Use MM/DD/YYYY HH:MM",
+            "❌ Invalid date format. Use MM/DD/YYYY HH:MM",
             ephemeral=True,
         )
         return
@@ -118,7 +118,7 @@ async def add(
     remind_str = reminder_time.strftime("%m/%d/%Y %H:%M")
 
     await interaction.response.send_message(
-        f"Added: {title}\nDue: {due_str}\nReminder Set For: {remind_str}",
+        f"📌Added: {title}\nDue: {due_str}\n Reminder Set For: {remind_str}",
         ephemeral=True,
     )
 
@@ -131,7 +131,7 @@ async def schedule(interaction: discord.Interaction):
     """
     print ("Schedule command")
 
-    message = "**Assignment Queue**\n"
+    message = "**📑 Assignment Queue**\n"
 
 
 
@@ -152,7 +152,7 @@ async def schedule(interaction: discord.Interaction):
         if event["completed"]:
             status = "(Completed ✅)"
         elif event["reminded"]:
-            status = "(Reminder Sent)"
+            status = "(📢 Reminder Sent)"
         else:
             status = "(Pending)"
 
@@ -178,7 +178,7 @@ async def delete(interaction: discord.Interaction, number: int):
 
     if number < 1 or number > len(events):
         await interaction.response.send_message(
-            "Invalid number. Use /schedule to see your queue.",
+            "❌ Invalid number. Use /schedule to see your queue.",
             ephemeral=True,
         )
         return
@@ -187,7 +187,7 @@ async def delete(interaction: discord.Interaction, number: int):
     delete_event(event["id"], interaction.guild_id, interaction.user.id)
 
     await interaction.response.send_message(
-        f"Deleted: {event['title']}",
+        f"❌ Deleted: {event['title']}",
         ephemeral=True,
     )
 
@@ -204,7 +204,7 @@ async def complete(interaction: discord.Interaction, number: int):
 
     if number < 1 or number > len(events):
         await interaction.response.send_message(
-            "Invalid number. Use /schedule to see your queue.",
+            "🚫 Invalid number. Use /schedule to see your queue.",
             ephemeral=True,
         )
         return
